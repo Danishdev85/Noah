@@ -101,6 +101,19 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
       catch { setError('Could not save that memory. Please try again.'); }
       setBusy(false); return;
     }
+    // SRS FR-05: "remind me to ..." / "add reminder ..." in chat actually
+    // creates a reminder in Firestore (online), not just a Gemini text reply.
+    const addRem = text.match(/^(?:remind me to|add reminder|add task)\s+(.+)$/i);
+    if (addRem) {
+      const title = addRem[1].trim();
+      try {
+        await addReminder(title);
+        const confirm = `Reminder saved: ${title}. You can set its date and time in Reminders.`;
+        setLocal(l => [...l, { chatId: activeChat || 'new', role: 'user', text }, { chatId: activeChat || 'new', role: 'assistant', text: confirm }]);
+        await saveChatTurn(user, activeChat, setActiveChat, text, confirm);
+      } catch { setError('Could not save that reminder. Please try again.'); }
+      setBusy(false); return;
+    }
     // SRS FR-05: asking Noah about upcoming reminders is answered from the
     // saved records, never invented. Handled locally, no Gemini call needed.
     if (/remind|upcoming|due|task/i.test(text) && !/add|remind me to/i.test(text)) {
