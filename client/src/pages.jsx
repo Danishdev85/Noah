@@ -68,6 +68,9 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   };
   const stopSpeaking = () => { stopSpeakingVoice(); setSpeaking(false); };
   const current = chats.find(c => c.id === activeChat);
+  // Auto-open the most recent chat after reload, so history is visible
+  // without tapping a pill first.
+  useEffect(() => { if (!activeChat && chats.length) setActiveChat(chats[0].id); }, [chats.length]);
   const messages = [...(current?.messages || []), ...local.filter(l => l.chatId === (activeChat || 'new'))];
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length, busy]);
   const newChat = () => { setActiveChat(null); setLocal([]); setError(''); };
