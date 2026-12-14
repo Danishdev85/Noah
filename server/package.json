@@ -1,0 +1,1 @@
+{"dependencies":{"cors":"^2.8.5","dotenv":"^17.2.3","express":"^5.2.1","firebase-admin":"^13.6.0"},"description":"Noah - Natural Online Assistant Hub backend. Verifies Firebase ID tokens and calls Gemini API server-side.","main":"index.js","name":"noah-server","private":true,"scripts":{"dev":"node index.js","start":"node index.js"},"type":"commonjs","version":"1.0.0"}
