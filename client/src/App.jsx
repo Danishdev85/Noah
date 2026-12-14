@@ -137,9 +137,9 @@ export default function App() {
         </main>
       </div>
       <nav className="bottomnav">
-        {['dashboard', 'chat', 'notes', 'reminders', 'helper'].map(k => (
+        {['dashboard', 'chat', 'voice', 'notes', 'reminders', 'helper'].map(k => (
           <button key={k} className={page === k ? 'active' : ''} onClick={() => setPage(k)}>
-            <Icon d={ICONS[k === 'dashboard' ? 'grid' : k === 'chat' ? 'chat' : k === 'notes' ? 'note' : k === 'reminders' ? 'bell' : 'sun']} />
+            <Icon d={ICONS[k === 'dashboard' ? 'grid' : k === 'chat' ? 'chat' : k === 'voice' ? 'mic' : k === 'notes' ? 'note' : k === 'reminders' ? 'bell' : 'sun']} />
             <span>{k === 'dashboard' ? 'Home' : k === 'helper' ? 'Helper' : k[0].toUpperCase() + k.slice(1)}</span>
           </button>
         ))}

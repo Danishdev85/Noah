@@ -8,7 +8,7 @@ const admin = require('firebase-admin');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const ALLOWED = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173')
   .split(',').map(s => s.trim()).filter(Boolean);
 
