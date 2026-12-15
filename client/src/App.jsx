@@ -230,6 +230,7 @@ function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSy
   return <div>
     <section className="hero-section">
       <div className="hero-glow" aria-hidden="true" />
+      <div className="hero-glow2" aria-hidden="true" />
       <img className="hero-logo" src="/noah-logo.png" alt="Noah logo" />
       <div className="hero-copy">
         <h2>{greeting}, <span className="hero-name">{firstName}</span></h2>
