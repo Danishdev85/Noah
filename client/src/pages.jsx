@@ -202,13 +202,14 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     finally { setBusy(false); }
   };
   return <div className="chatwrap">
+    <div className="chat-ambient" aria-hidden="true"><span className="orb o1" /><span className="orb o2" /><span className="orb o3" /></div>
     <div className="chathead"><h2>AI Chat</h2>{speaking && <button className="btn danger" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop speaking</button>}<button className="btn" onClick={newChat}>New chat</button></div>
     {!online && <p className="notice">Offline mode: AI chat is unavailable. Use fixed commands such as “show notes”, “add note Buy milk”, “emergency numbers” or “help”.</p>}
     <div className="messages">
       {syncing && !messages.length && <p className="muted">Syncing your chats…</p>}
       {!syncing && !messages.length && <p className="muted">Ask Noah anything in English. Try “remember that my exam is on Monday”, or ask a study question.</p>}
       {messages.map((m, i) => <div key={i} className={'msg ' + m.role}><div className="bubble">{m.text}{m.role === 'assistant' && <div className="row"><button className="btn small" onClick={() => speak(m.text)}><Icon d={ICONS.play} size={14} />Speak</button><button className="btn small" onClick={() => { try { navigator.clipboard.writeText(m.text); setCopied(m.text); setTimeout(() => setCopied(''), 1500); } catch {} }}>{copied === m.text ? 'Copied' : 'Copy'}</button>{speaking && <button className="btn small" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop</button>}</div>}</div></div>)}
-      {busy && <div className="msg assistant"><div className="bubble">Noah is thinking…</div></div>}
+      {busy && <div className="msg assistant"><div className="bubble"><span className="typing"><span /><span /><span /></span></div></div>}
       <div ref={endRef} />
     </div>
     {error && <p className="error">{error}</p>}
