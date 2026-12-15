@@ -111,6 +111,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   const [local, setLocal] = useState([]); // offline-only turns, shown until Firestore syncs
   const [speaking, setSpeaking] = useState(false);
   const [copied, setCopied] = useState('');
+  const [fresh, setFresh] = useState(false); // true after New chat, until a message is sent
   const endRef = useRef(null);
   // FR-03: any typed-chat reply can be read aloud in English (TTS) in Noah's
   // masculine voice. See lib/voice.js for voice selection.
@@ -121,9 +122,9 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   };
   const stopSpeaking = () => { stopSpeakingVoice(); setSpeaking(false); };
   const current = chats.find(c => c.id === activeChat);
-  // Auto-open the most recent chat after reload, so history is visible
-  // without tapping a pill first.
-  useEffect(() => { if (!activeChat && chats.length) setActiveChat(chats[0].id); }, [chats.length]);
+  // Auto-open the most recent chat after reload — but never after New chat.
+  // Pressing New chat must leave the screen empty, not reopen the old chat.
+  useEffect(() => { if (!activeChat && chats.length && !fresh) setActiveChat(chats[0].id); }, [chats.length, fresh]);
   // Dedupe: a reply shown immediately in local state must not appear twice
   // once Firestore syncs the saved copy of the same turn.
   const messages = (() => {
@@ -134,11 +135,12 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   const initialCount = useRef(null);
   if (initialCount.current === null) initialCount.current = messages.length;
   useEffect(() => { if (messages.length > initialCount.current) { const el = endRef.current; if (el && el.parentElement) el.parentElement.scrollTop = el.parentElement.scrollHeight; } }, [messages.length, busy]);
-  const newChat = () => { setActiveChat(null); setLocal([]); setError(''); };
+  const newChat = () => { setActiveChat(null); setLocal([]); setError(''); setFresh(true); };
 
   const send = async (e) => {
     e?.preventDefault();
     const text = input.trim(); if (!text || busy) return;
+    setFresh(false);
     stopSpeaking(); // barge-in: a new message interrupts Noah while speaking
     setInput(''); setError(''); setBusy(true);
     if (!online) {
@@ -201,9 +203,6 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   };
   return <div className="chatwrap">
     <div className="chathead"><h2>AI Chat</h2>{speaking && <button className="btn danger" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop speaking</button>}<button className="btn" onClick={newChat}>New chat</button></div>
-    <div className="chatlist">
-      {chats.slice(0, 8).map(c => <button key={c.id} className={activeChat === c.id ? 'active' : ''} onClick={() => { setActiveChat(c.id); setLocal([]); }}>{(c.messages || []).find(m => m.role === 'user')?.text || c.title || 'Chat'}</button>)}
-    </div>
     {!online && <p className="notice">Offline mode: AI chat is unavailable. Use fixed commands such as “show notes”, “add note Buy milk”, “emergency numbers” or “help”.</p>}
     <div className="messages">
       {syncing && !messages.length && <p className="muted">Syncing your chats…</p>}
