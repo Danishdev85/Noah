@@ -124,7 +124,7 @@ a{color:var(--blue)}
   .stats{grid-template-columns:repeat(3,1fr);gap:10px}
   .grid2{grid-template-columns:1fr}
   .prayergrid{grid-template-columns:repeat(2,1fr)}
-  .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:rgba(5,9,20,.82);border-top:1px solid var(--line-soft);padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:30;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .bottomnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;bottom:0;left:0;right:0;background:rgba(5,9,20,.82);border-top:1px solid var(--line-soft);padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:30;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
   .bottomnav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
   .bottomnav button.active{color:var(--blue);font-weight:700}
   .status span:last-child{display:none}
