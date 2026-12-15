@@ -222,12 +222,27 @@ function friendlyAuthError(code, mode = 'login') {
 
 function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSynced }) {
   const due = reminders.filter(r => !r.completed);
+  const nowPKT = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }));
+  const hour = nowPKT.getHours();
+  const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const dateStr = nowPKT.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const nextReminder = due[0];
   return <div>
-    <div className="hero">
-      <div><h2>Hello, {user.email}</h2>
-      <p className="muted">Your assistant hub, synced across devices. {online ? 'You are online.' : 'You are offline. Fixed commands still work.'}</p></div>
-      <div className="hero-actions"><button className="btn primary" onClick={() => go('chat')}>Open AI Chat</button><button className="btn" onClick={() => go('notes')}>New note</button></div>
-    </div>
+    <section className="hero-section">
+      <div className="hero-glow" aria-hidden="true" />
+      <img className="hero-logo" src="/noah-logo.png" alt="Noah logo" />
+      <div className="hero-copy">
+        <p className="hero-eyebrow">{dateStr} · Multan, Pakistan</p>
+        <h2>{greeting}, <span className="hero-name">{user.email.split('@')[0]}</span></h2>
+        <p className="hero-sub">Your assistant hub, synced across devices. {online ? 'You are online.' : 'You are offline. Fixed commands still work.'}</p>
+        {nextReminder && <p className="hero-next">Next: <strong>{nextReminder.title}</strong></p>}
+      </div>
+      <div className="hero-actions">
+        <button className="btn primary" onClick={() => go('chat')}>Open AI Chat</button>
+        <button className="btn" onClick={() => go('voice')}>Talk to Noah</button>
+        <button className="btn" onClick={() => go('notes')}>New note</button>
+      </div>
+    </section>
     {syncing ? <div className="card" style={{marginTop: 18}}><div className="loader" style={{margin: 0}} /><p className="muted" style={{marginTop: 10}}>Syncing your data across devices…</p></div> : <>
     <div className="stats">
       <button className="stat card" onClick={() => go('notes')}><strong>{notes.length}</strong><span>Notes</span></button>
