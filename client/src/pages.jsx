@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { auth, db, API_URL } from './lib/firebase.js';
+import { signOut } from 'firebase/auth';
 import { parseOfflineCommand } from './lib/offline.js';
 import { EMERGENCY_NUMBERS, OFFLINE_FAQ } from './lib/emergency.js';
 import { speakEnglish, stopSpeaking as stopSpeakingVoice, ttsSupported, getVoicePref, setVoicePref, getVoiceCategory, getVoiceId, setVoiceId, getVoiceRate, setVoiceRate, getVoicePitch, setVoicePitch, getAutoSpeak, setAutoSpeak, describeVoice, getAllVoices, listVoices, voiceGender, previewVoice } from './lib/voice.js';
@@ -109,6 +110,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   const [error, setError] = useState('');
   const [local, setLocal] = useState([]); // offline-only turns, shown until Firestore syncs
   const [speaking, setSpeaking] = useState(false);
+  const [copied, setCopied] = useState('');
   const endRef = useRef(null);
   // FR-03: any typed-chat reply can be read aloud in English (TTS) in Noah's
   // masculine voice. See lib/voice.js for voice selection.
@@ -190,7 +192,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
       // local copy with the saved one, so there is no duplicate.
       setLocal(l => [...l, { chatId: activeChat || 'new', role: 'user', text }, { chatId: activeChat || 'new', role: 'assistant', text: reply }]);
       setBusy(false);
-      saveChatTurn(user, activeChat, setActiveChat, text, reply).catch(() => {});
+      saveChatTurn(user, activeChat, setActiveChat, text, reply).then(id => { if (id) setLocal(l => l.map(x => x.chatId === 'new' ? { ...x, chatId: id } : x)); }).catch(() => {});
       return;
     } catch (err) { setError(err.message); setLocal(l => [...l, { chatId: activeChat || 'new', role: 'user', text }]); }
     finally { setBusy(false); }
@@ -203,7 +205,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     {!online && <p className="notice">Offline mode: AI chat is unavailable. Use fixed commands such as “show notes”, “add note Buy milk”, “emergency numbers” or “help”.</p>}
     <div className="messages">
       {!messages.length && <p className="muted">Ask Noah anything in English. Try “remember that my exam is on Monday”, or ask a study question.</p>}
-      {messages.map((m, i) => <div key={i} className={'msg ' + m.role}><div className="bubble">{m.text}{m.role === 'assistant' && <div className="row"><button className="btn small" onClick={() => speak(m.text)}><Icon d={ICONS.play} size={14} />Speak</button>{speaking && <button className="btn small" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop</button>}</div>}</div></div>)}
+      {messages.map((m, i) => <div key={i} className={'msg ' + m.role}><div className="bubble">{m.text}{m.role === 'assistant' && <div className="row"><button className="btn small" onClick={() => speak(m.text)}><Icon d={ICONS.play} size={14} />Speak</button><button className="btn small" onClick={() => { try { navigator.clipboard.writeText(m.text); setCopied(m.text); setTimeout(() => setCopied(''), 1500); } catch {} }}>{copied === m.text ? 'Copied' : 'Copy'}</button>{speaking && <button className="btn small" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop</button>}</div>}</div></div>)}
       {busy && <div className="msg assistant"><div className="bubble">Noah is thinking…</div></div>}
       <div ref={endRef} />
     </div>
@@ -431,7 +433,7 @@ export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, set
       <button className="btn" onClick={() => load(city)} disabled={loading || !online}>{loading ? 'Loading…' : 'Refresh prayer times'}</button>
       {error && <p className="error">{error}</p>}
       {prayer ? <><p className="muted small">{prayer.date}{prayer.hijri ? ` — Hijri ${prayer.hijri}` : ''} · Calculated times may differ from your local mosque timetable by a few minutes.</p>
-        <div className="prayergrid">{PRAYER_NAMES.map(n => <div className="prayer" key={n}><span>{n}</span><strong>{prayer.timings[n]}</strong></div>)}</div></>
+        <div className="prayergrid">{PRAYER_NAMES.map(n => { const now = new Date(); const [hh, mm] = (prayer.timings[n] || '00:00').split(':').map(Number); const upcoming = PRAYER_NAMES.filter(x => { const [h2, m2] = (prayer.timings[x] || '00:00').split(':').map(Number); const t2 = new Date(); t2.setHours(h2, m2, 0, 0); return t2 > now; }); const isNext = upcoming[0] === n; return <div className="prayer" key={n} style={isNext ? { borderColor: 'rgba(45,212,191,.7)', background: 'rgba(45,212,191,.14)' } : undefined}><span>{n}{isNext ? ' — next' : ''}</span><strong>{prayer.timings[n]}</strong></div>; })}</div></>
       : <p className="muted">No prayer times loaded yet.</p>}
     </div>
     <div className="card"><h3>Pakistan Emergency Numbers</h3>
@@ -446,7 +448,7 @@ export function Settings({ user, city }) {
   const [autoSpeak, setAutoSpeakState] = useState(getAutoSpeak());
   return <div>
     <h2>Settings and Profile</h2>
-    <div className="card"><p><strong>Signed in as</strong><br />{user.email}</p><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
+    <div className="card"><p><strong>Signed in as</strong><br />{user.email}</p><button className="btn danger" onClick={() => signOut(auth)}>Sign out</button><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
     <VoicePicker />
     <div className="card"><h3>Voice</h3>
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>

@@ -60,6 +60,8 @@ export default function App() {
   const [chats, setChats] = useState([]);
   const [activeChat, setActiveChat] = useState(null);
   const [syncState, setSyncState] = useState('Synced');
+  const [initialSyncDone, setInitialSyncDone] = useState(false);
+  const [lastSynced, setLastSynced] = useState(null);
   const [city, setCity] = useState('Multan');
   const [prayer, setPrayer] = useState(null);
   const [prayerDate, setPrayerDate] = useState('');
@@ -84,7 +86,7 @@ export default function App() {
     const listen = (q, set) => {
       try {
         subs.push(onSnapshot(q,
-          s => { try { set(s.docs.map(normalizeDoc)); setSyncState('Synced'); } catch { setSyncState('Offline'); } },
+          s => { try { set(s.docs.map(normalizeDoc)); setSyncState('Synced'); setInitialSyncDone(true); setLastSynced(new Date()); } catch { setSyncState('Offline'); } },
           () => setSyncState('Offline')));
       } catch { setSyncState('Offline'); }
     };
@@ -113,7 +115,7 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div className="brand"><img className="brand-logo" src="/noah-logo.png" alt="Noah logo" /><div><strong>Noah</strong><span>Natural Online Assistant Hub</span></div></div>
-        <div className="status"><span className={'dot ' + (online ? 'on' : 'off')} /><span>{online ? (syncState === 'Synced' ? 'Synced across devices' : 'Syncing…') : 'Offline — changes will sync later'}</span></div>
+        <div className="status"><span className={'dot ' + (online ? 'on' : 'off')} /><span>{online ? (syncState === 'Synced' ? 'Synced across devices' + (lastSynced ? ' · ' + lastSynced.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') : 'Syncing…') : 'Offline — changes will sync later'}</span></div>
       </header>
       {!online && <div className="offline-banner">You are offline. AI chat needs internet. Fixed offline commands still work in Chat: show notes, add note, show reminders, emergency numbers, prayer times, help.</div>}
       <div className="layout">
@@ -126,7 +128,7 @@ export default function App() {
           <button className="logout" onClick={() => signOut(auth)}><Icon d={ICONS.logout} />Sign out</button>
         </nav>
         <main className="main">
-          {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} go={setPage} online={online} />}
+          {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} go={setPage} online={online} syncing={!initialSyncDone} lastSynced={lastSynced} />}
           {page === 'chat' && <Chat user={user} chats={chats} activeChat={activeChat} setActiveChat={setActiveChat} notes={notes} reminders={reminders} memory={memory} addNote={addNote} addReminder={addReminder} prayerText={prayer ? prayerText(prayer, city) : ''} online={online} />}
           {page === 'voice' && <Voice user={user} chats={chats} setActiveChat={setActiveChat} memory={memory} online={online} />}
           {page === 'memory' && <Memory memory={memory} user={user} />}
@@ -218,7 +220,7 @@ function friendlyAuthError(code, mode = 'login') {
   return mode === 'signup' ? 'Account creation failed. Please try again.' : 'Sign-in failed. Please try again.';
 }
 
-function Dashboard({ user, notes, reminders, memory, go, online }) {
+function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSynced }) {
   const due = reminders.filter(r => !r.completed);
   return <div>
     <div className="hero">
@@ -226,16 +228,19 @@ function Dashboard({ user, notes, reminders, memory, go, online }) {
       <p className="muted">Your assistant hub, synced across devices. {online ? 'You are online.' : 'You are offline. Fixed commands still work.'}</p></div>
       <div className="hero-actions"><button className="btn primary" onClick={() => go('chat')}>Open AI Chat</button><button className="btn" onClick={() => go('notes')}>New note</button></div>
     </div>
+    {syncing ? <div className="card" style={{marginTop: 18}}><div className="loader" style={{margin: 0}} /><p className="muted" style={{marginTop: 10}}>Syncing your data across devices…</p></div> : <>
     <div className="stats">
       <button className="stat card" onClick={() => go('notes')}><strong>{notes.length}</strong><span>Notes</span></button>
       <button className="stat card" onClick={() => go('reminders')}><strong>{due.length}</strong><span>Open reminders</span></button>
       <button className="stat card" onClick={() => go('memory')}><strong>{memory.length}</strong><span>Memory items</span></button>
     </div>
+    {lastSynced && <p className="muted small">Last synced {lastSynced.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>}
+    </>}
     <div className="grid2">
       <div className="card"><h3>Next reminders</h3>{due.slice(0, 3).length ? due.slice(0, 3).map(r => <p key={r.id} className="rowline">{r.title}</p>) : <p className="muted">No open reminders. Add one from Reminders.</p>}<button className="btn" onClick={() => go('reminders')}>Open Reminders</button></div>
       <div className="card"><h3>Start chatting</h3><p className="muted">Ask Noah anything in English. Replies use your saved memory when it is relevant.</p><button className="btn primary" onClick={() => go('chat')}>Open AI Chat</button></div>
     </div>
-    {notes.length === 0 && reminders.length === 0 && memory.length === 0 && (
+    {!syncing && notes.length === 0 && reminders.length === 0 && memory.length === 0 && (
       <div className="card" style={{marginTop: 16}}><h3>Welcome to Noah, get started in 1 minute</h3>
         <p className="muted">Your account is new, so there is nothing saved yet. That is why this page looks empty. Try these three things:</p>
         <p>1. Open AI Chat and ask Noah anything in English.</p>
