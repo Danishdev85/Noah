@@ -25,7 +25,7 @@ p{margin:0 0 10px}
 button{font:inherit;cursor:pointer;color:inherit}
 input,select,textarea{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(5,9,20,.55);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:#7C8DB0}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(32,191,255,.22)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:none}
 select option{background:#0B3556;color:#EAF2FF}
 a{color:var(--blue)}
 .muted{color:var(--muted)} .small{font-size:13px}
@@ -172,7 +172,7 @@ h2,h3{scroll-margin-top:90px}
 [data-theme="light"] .link{color:#00AFFF}
 [data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{background:#FFFFFF;color:#0B3556;border:1px solid rgba(11,53,86,.20)}
 [data-theme="light"] input::placeholder,[data-theme="light"] textarea::placeholder{color:#8AA5C2}
-[data-theme="light"] input:focus,[data-theme="light"] select:focus,[data-theme="light"] textarea:focus{border-color:#00AFFF;box-shadow:0 0 0 4px rgba(0,175,255,.18)}
+[data-theme="light"] input:focus,[data-theme="light"] select:focus,[data-theme="light"] textarea:focus{border-color:#00AFFF;box-shadow:none}
 [data-theme="light"] select option{background:#FFFFFF;color:#0B3556}
 [data-theme="light"] .sidebar button{color:#33415E}
 [data-theme="light"] .sidebar button:hover{background:rgba(0,175,255,.08)}
@@ -224,3 +224,13 @@ h2,h3{scroll-margin-top:90px}
 
 /* Boot loading text, before React mounts — follows the theme, no inline colours */
 .boot{font-family:system-ui,sans-serif;padding:40px 20px;text-align:center;min-height:100vh;display:grid;place-content:center;color:var(--ink);background:var(--bg)}
+
+/* No unnecessary outlines: no focus rings anywhere, no double borders.
+   Focus is shown only by a border-colour change. */
+*:focus{outline:none !important;box-shadow:none !important}
+button:focus{outline:none !important;box-shadow:none !important}
+.search{border:1px solid var(--line-soft)}
+.search input{border:none !important;outline:none !important;box-shadow:none !important}
+.chatlist button{border:none}
+.tabs{border:none;background:transparent;padding:0}
+.tabs button{border:none}
