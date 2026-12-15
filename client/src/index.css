@@ -78,9 +78,9 @@ h2,h3{scroll-margin-top:90px}
 .composer{display:flex;gap:10px;margin:14px 0} .composer.wrap{flex-wrap:wrap} .composer input{flex:1;min-width:200px}
 .search{display:flex;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:14px;background:rgba(5,9,20,.55);padding:0 12px;margin:12px 0} .search input{flex:1;min-width:0;width:auto;border:none;padding:12px 0;background:transparent;outline:none} .search input:focus{box-shadow:none;outline:none}
 .notegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px} .note p{white-space:pre-wrap}
-.chatwrap{display:flex;flex-direction:column;height:calc(100dvh - 215px);min-height:0}
+.chatwrap{display:flex;flex-direction:column;height:calc(100dvh - 160px);min-height:0}
 .chathead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.chatlist{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0} .chatlist button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:#EAF2FF} .chatlist button.active{background:var(--grad);color:#04121F;border:none}
+.chatlist{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0} .chatlist button{flex:1 1 auto;min-width:0;white-space:normal;text-align:left;overflow:visible;text-overflow:clip;padding:8px 14px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:#EAF2FF} .chatlist button.active{background:var(--grad);color:#04121F;border:none}
 .messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0;background:transparent;border:none;border-radius:0;backdrop-filter:none;min-height:0;max-height:none;scrollbar-width:thin;scrollbar-color:rgba(0,175,255,.4) transparent}
 .msg{display:flex} .msg.user{justify-content:flex-end}
 .bubble{max-width:78%;padding:12px 0;border-radius:0;background:transparent;border:none;white-space:pre-wrap}
@@ -130,7 +130,7 @@ h2,h3{scroll-margin-top:90px}
   .bottomnav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);min-width:0}
   .bottomnav button.active{color:var(--blue);font-weight:700}
   .status span:last-child{display:none}
-  .chatwrap{height:calc(100dvh - 255px);min-height:0}
+  .chatwrap{height:calc(100dvh - 200px);min-height:0}
   .messages{min-height:0;max-height:none}
   .brand span{display:none}
 }

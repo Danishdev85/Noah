@@ -131,7 +131,9 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     const seen = new Set();
     return all.filter(m => { const k = m.role + '|' + m.text; if (seen.has(k)) return false; seen.add(k); return true; });
   })();
-  useEffect(() => { const el = endRef.current; if (el && el.parentElement) el.parentElement.scrollTop = el.parentElement.scrollHeight; }, [messages.length, busy]);
+  const initialCount = useRef(null);
+  if (initialCount.current === null) initialCount.current = messages.length;
+  useEffect(() => { if (messages.length > initialCount.current) { const el = endRef.current; if (el && el.parentElement) el.parentElement.scrollTop = el.parentElement.scrollHeight; } }, [messages.length, busy]);
   const newChat = () => { setActiveChat(null); setLocal([]); setError(''); };
 
   const send = async (e) => {
