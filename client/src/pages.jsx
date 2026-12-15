@@ -463,7 +463,7 @@ export function Settings({ user, city, firstName, setFirstName, theme, setTheme 
       <p className="muted small">Dark is the default Noah theme. Light is a clean white theme with navy text. System follows your phone or laptop. Your choice is saved on this device and applies to every page at once.</p>
     </div>
     <VoicePicker />
-    <div className="card"><h3>Voice</h3>
+    <div className="card"><h3>Voice replies</h3>
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>
       <p className="muted small">Noah speaks in English (en-US), fluent speed, sentence by sentence so you can stop it at any time.</p>
     </div>

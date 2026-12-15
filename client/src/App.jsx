@@ -54,6 +54,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [page, setPage] = useState('dashboard');
+  useEffect(() => { try { window.scrollTo({ top: 0 }); } catch {} }, [page]);
   const [notes, setNotes] = useState([]);
   const [reminders, setReminders] = useState([]);
   const [memory, setMemory] = useState([]);
@@ -89,16 +90,17 @@ export default function App() {
     // example a missing index or a denied read), the others still work
     // and the app never blanks. A failed listener only marks sync Offline.
     const subs = [];
-    const listen = (q, set) => {
+    const fired = new Set();
+    const listen = (q, set, name) => {
       try {
         subs.push(onSnapshot(q,
-          s => { try { set(s.docs.map(normalizeDoc)); setSyncState('Synced'); setInitialSyncDone(true); setLastSynced(new Date()); } catch { setSyncState('Offline'); } },
+          s => { try { set(s.docs.map(normalizeDoc)); setSyncState('Synced'); if (name) { fired.add(name); if (fired.size >= 3) setInitialSyncDone(true); } setLastSynced(new Date()); } catch { setSyncState('Offline'); } },
           () => setSyncState('Offline')));
       } catch { setSyncState('Offline'); }
     };
-    listen(query(collection(db, base, 'notes'), orderBy('updatedAt', 'desc')), setNotes);
-    listen(query(collection(db, base, 'reminders'), orderBy('dueAt', 'asc')), setReminders);
-    listen(query(collection(db, base, 'memory'), orderBy('createdAt', 'desc')), setMemory);
+    listen(query(collection(db, base, 'notes'), orderBy('updatedAt', 'desc')), setNotes, 'notes');
+    listen(query(collection(db, base, 'reminders'), orderBy('dueAt', 'asc')), setReminders, 'reminders');
+    listen(query(collection(db, base, 'memory'), orderBy('createdAt', 'desc')), setMemory, 'memory');
     listen(query(collection(db, base, 'chats'), orderBy('updatedAt', 'desc')), setChats);
     try {
       subs.push(onSnapshot(doc(db, base, 'profile'),
