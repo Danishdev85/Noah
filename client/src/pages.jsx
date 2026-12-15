@@ -276,15 +276,6 @@ export function Voice({ user, chats, setActiveChat, memory, online }) {
     <div className="card">
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>
     </div>
-    <div className="card"><h3>Appearance</h3>
-      <p className="muted">Choose how Noah looks on this device.</p>
-      <div className="tabs">
-        <button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}>Dark</button>
-        <button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}>Light</button>
-        <button className={theme === 'system' ? 'active' : ''} onClick={() => setTheme('system')}>System</button>
-      </div>
-      <p className="muted small">Dark is the default Noah theme. Light is a clean white theme with navy text. System follows your phone or laptop. Your choice is saved on this device and applies to every page at once.</p>
-    </div>
     <VoicePicker />
     <div className="card voicecard">
       <button className={'micbtn ' + (listening ? 'on' : '')} onClick={listening ? stopListening : startListening} disabled={busy}><Icon d={ICONS.mic} size={28} /></button>
