@@ -226,14 +226,12 @@ function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSy
   const nowPKT = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }));
   const hour = nowPKT.getHours();
   const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const dateStr = nowPKT.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const nextReminder = due[0];
   return <div>
     <section className="hero-section">
       <div className="hero-glow" aria-hidden="true" />
       <img className="hero-logo" src="/noah-logo.png" alt="Noah logo" />
       <div className="hero-copy">
-        <p className="hero-eyebrow">{dateStr} · Multan, Pakistan</p>
         <h2>{greeting}, <span className="hero-name">{firstName}</span></h2>
         <p className="hero-sub">Your assistant hub, synced across devices. {online ? 'You are online.' : 'You are offline. Fixed commands still work.'}</p>
         {nextReminder && <p className="hero-next">Next: <strong>{nextReminder.title}</strong></p>}
