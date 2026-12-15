@@ -136,13 +136,13 @@ h2,h3{scroll-margin-top:90px}
 }
 
 /* Hero section — main dashboard */
-.hero-section{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px;padding:28px 0;border-radius:0;border:none;background:transparent;animation:none;box-shadow:none;margin-bottom:6px}
+.hero-section{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px;padding:28px 26px;border-radius:26px;border:none;background:linear-gradient(135deg,rgba(0,175,255,.10),rgba(32,191,255,.04) 55%,transparent);animation:none;box-shadow:none;margin-bottom:6px}
 @keyframes heroBg{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 .hero-glow{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(32,191,255,.55),transparent 65%);top:-140px;right:-80px;pointer-events:none;animation:heroGlow 3s ease-in-out infinite alternate}
 @keyframes heroGlow{from{transform:scale(1) translateX(0);opacity:.6}to{transform:scale(1.25) translateX(-30px);opacity:1}}
 .hero-glow2{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(32,191,255,.5),transparent 65%);bottom:-110px;left:-60px;pointer-events:none;animation:heroGlow2 4s ease-in-out infinite alternate}
 @keyframes heroGlow2{from{transform:scale(1) translateY(0);opacity:.5}to{transform:scale(1.2) translateY(-24px);opacity:1}}
-.hero-logo{width:84px;height:84px;border-radius:22px;object-fit:cover;border:1px solid rgba(32,191,255,.5);box-shadow:0 0 36px rgba(32,191,255,.5);position:relative;z-index:1;animation:heroFloat 3s ease-in-out infinite}
+.hero-logo{width:84px;height:84px;border-radius:26px;object-fit:cover;border:1px solid rgba(32,191,255,.5);box-shadow:0 0 36px rgba(32,191,255,.5);position:relative;z-index:1;animation:heroFloat 3s ease-in-out infinite}
 @keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(-2deg)}}
 .hero-eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7DD3FC;font-weight:700;margin:0 0 6px}
 .hero-copy h2{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0 0 8px}
@@ -206,7 +206,7 @@ h2,h3{scroll-margin-top:90px}
 [data-theme="light"] .overdue{border-left:4px solid #E11D48}
 [data-theme="light"] .loader{border-color:rgba(11,53,86,.15);border-top-color:#00AFFF}
 [data-theme="light"] .rowline{border-bottom:1px solid rgba(11,53,86,.10)}
-[data-theme="light"] .hero-section{background:transparent;border:none;box-shadow:none}
+[data-theme="light"] .hero-section{background:linear-gradient(135deg,#EAF4FF,#FFFFFF 60%,#DFF3FF);border:none;border-radius:26px;box-shadow:none}
 [data-theme="light"] .hero-glow{background:radial-gradient(circle,rgba(0,175,255,.35),transparent 65%)}
 [data-theme="light"] .hero-glow2{background:radial-gradient(circle,rgba(32,191,255,.30),transparent 65%)}
 [data-theme="light"] .hero-logo{border:1px solid rgba(0,175,255,.4);box-shadow:0 0 28px rgba(0,175,255,.25)}
