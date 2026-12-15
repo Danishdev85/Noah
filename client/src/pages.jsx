@@ -444,11 +444,15 @@ export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, set
   </div>;
 }
 
-export function Settings({ user, city }) {
+export function Settings({ user, city, firstName, setFirstName }) {
   const [autoSpeak, setAutoSpeakState] = useState(getAutoSpeak());
   return <div>
     <h2>Settings and Profile</h2>
-    <div className="card"><p><strong>Signed in as</strong><br />{user.email}</p><button className="btn danger" onClick={() => signOut(auth)}>Sign out</button><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
+    <div className="card"><p><strong>Signed in as</strong><br />{user.email}</p>
+      <label>First name — shown on the dashboard greeting
+        <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, `users/${user.uid}/profile`), { firstName: v }, { merge: true }); } catch {} }} placeholder="Danish" />
+      </label>
+      <button className="btn danger" onClick={() => signOut(auth)}>Sign out</button><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
     <VoicePicker />
     <div className="card"><h3>Voice</h3>
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>

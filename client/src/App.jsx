@@ -63,6 +63,7 @@ export default function App() {
   const [initialSyncDone, setInitialSyncDone] = useState(false);
   const [lastSynced, setLastSynced] = useState(null);
   const [city, setCity] = useState('Multan');
+  const [firstName, setFirstName] = useState('Danish');
   const [prayer, setPrayer] = useState(null);
   const [prayerDate, setPrayerDate] = useState('');
 
@@ -96,7 +97,7 @@ export default function App() {
     listen(query(collection(db, base, 'chats'), orderBy('updatedAt', 'desc')), setChats);
     try {
       subs.push(onSnapshot(doc(db, base, 'profile'),
-        s => { try { if (s.data()?.city) setCity(s.data().city); } catch {} },
+        s => { try { if (s.data()?.city) setCity(s.data().city); if (s.data()?.firstName) setFirstName(s.data().firstName); } catch {} },
         () => {}));
     } catch {}
     return () => subs.forEach(u => { try { u(); } catch {} });
@@ -128,14 +129,14 @@ export default function App() {
           <button className="logout" onClick={() => signOut(auth)}><Icon d={ICONS.logout} />Sign out</button>
         </nav>
         <main className="main">
-          {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} go={setPage} online={online} syncing={!initialSyncDone} lastSynced={lastSynced} />}
+          {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} go={setPage} online={online} syncing={!initialSyncDone} lastSynced={lastSynced} firstName={firstName} />}
           {page === 'chat' && <Chat user={user} chats={chats} activeChat={activeChat} setActiveChat={setActiveChat} notes={notes} reminders={reminders} memory={memory} addNote={addNote} addReminder={addReminder} prayerText={prayer ? prayerText(prayer, city) : ''} online={online} />}
           {page === 'voice' && <Voice user={user} chats={chats} setActiveChat={setActiveChat} memory={memory} online={online} />}
           {page === 'memory' && <Memory memory={memory} user={user} />}
           {page === 'reminders' && <Reminders reminders={reminders} user={user} />}
           {page === 'notes' && <Notes notes={notes} user={user} />}
           {page === 'helper' && <Helper city={city} setCity={setCity} user={user} prayer={prayer} setPrayer={setPrayer} prayerDate={prayerDate} setPrayerDate={setPrayerDate} online={online} />}
-          {page === 'settings' && <Settings user={user} city={city} />}
+          {page === 'settings' && <Settings user={user} city={city} firstName={firstName} setFirstName={setFirstName} />}
         </main>
       </div>
       <nav className="bottomnav">
@@ -220,7 +221,7 @@ function friendlyAuthError(code, mode = 'login') {
   return mode === 'signup' ? 'Account creation failed. Please try again.' : 'Sign-in failed. Please try again.';
 }
 
-function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSynced }) {
+function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSynced, firstName }) {
   const due = reminders.filter(r => !r.completed);
   const nowPKT = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }));
   const hour = nowPKT.getHours();
@@ -233,7 +234,7 @@ function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSy
       <img className="hero-logo" src="/noah-logo.png" alt="Noah logo" />
       <div className="hero-copy">
         <p className="hero-eyebrow">{dateStr} · Multan, Pakistan</p>
-        <h2>{greeting}, <span className="hero-name">{user.email.split('@')[0]}</span></h2>
+        <h2>{greeting}, <span className="hero-name">{firstName}</span></h2>
         <p className="hero-sub">Your assistant hub, synced across devices. {online ? 'You are online.' : 'You are offline. Fixed commands still work.'}</p>
         {nextReminder && <p className="hero-next">Next: <strong>{nextReminder.title}</strong></p>}
       </div>
