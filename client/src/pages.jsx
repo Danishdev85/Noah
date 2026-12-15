@@ -276,6 +276,14 @@ export function Voice({ user, chats, setActiveChat, memory, online }) {
     <div className="card">
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>
     </div>
+    <div className="card"><h3>Appearance</h3>
+      <p className="muted">Choose how Noah looks on this device.</p>
+      <div className="tabs">
+        <button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}>Dark mode</button>
+        <button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}>Light mode</button>
+      </div>
+      <p className="muted small">Dark is the default Noah theme. Your choice is saved on this device.</p>
+    </div>
     <VoicePicker />
     <div className="card voicecard">
       <button className={'micbtn ' + (listening ? 'on' : '')} onClick={listening ? stopListening : startListening} disabled={busy}><Icon d={ICONS.mic} size={28} /></button>
@@ -444,7 +452,7 @@ export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, set
   </div>;
 }
 
-export function Settings({ user, city, firstName, setFirstName }) {
+export function Settings({ user, city, firstName, setFirstName, theme, setTheme }) {
   const [autoSpeak, setAutoSpeakState] = useState(getAutoSpeak());
   return <div>
     <h2>Settings and Profile</h2>
@@ -453,6 +461,14 @@ export function Settings({ user, city, firstName, setFirstName }) {
         <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, `users/${user.uid}/profile`), { firstName: v }, { merge: true }); } catch {} }} placeholder="Danish" />
       </label>
       <button className="btn danger" onClick={() => signOut(auth)}>Sign out</button><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
+    <div className="card"><h3>Appearance</h3>
+      <p className="muted">Choose how Noah looks on this device.</p>
+      <div className="tabs">
+        <button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}>Dark mode</button>
+        <button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}>Light mode</button>
+      </div>
+      <p className="muted small">Dark is the default Noah theme. Your choice is saved on this device.</p>
+    </div>
     <VoicePicker />
     <div className="card"><h3>Voice</h3>
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>

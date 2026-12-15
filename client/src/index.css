@@ -151,3 +151,37 @@ h2,h3{scroll-margin-top:90px}
 .hero-next strong{color:#fff}
 .hero-actions{position:relative;z-index:1}
 @media (min-width:700px){.hero-section{flex-direction:row;align-items:center}.hero-copy{flex:1}}
+
+/* Light mode — toggled from Settings, saved on this device. Dark is the default. */
+[data-theme="light"]{--ink:#0B1B3A;--muted:#5A6B8A;--bg:#F2F6FC;--bg2:#E6EEF8;--card:rgba(255,255,255,.85);--card-strong:rgba(255,255,255,.95);--line:rgba(2,132,199,.25);--line-soft:rgba(11,27,58,.12);--blue:#0284C7;--cyan:#0D9488;--navy:#0B1B3A;--shadow:0 14px 36px rgba(11,27,58,.12)}
+[data-theme="light"] body{background:radial-gradient(900px 520px at 85% -10%, rgba(2,132,199,.18), transparent 60%),radial-gradient(760px 480px at -10% 30%, rgba(13,148,136,.14), transparent 60%),linear-gradient(180deg,#F2F6FC,#E6EEF8 55%,#F2F6FC);color:var(--ink)}
+[data-theme="light"] h1,[data-theme="light"] h2,[data-theme="light"] h3{color:#0B1B3A}
+[data-theme="light"] .topbar{background:#F2F6FC}
+[data-theme="light"] .bottomnav{background:rgba(242,246,252,.92)}
+[data-theme="light"] .bottomnav button{color:#5A6B8A}
+[data-theme="light"] .bottomnav button.active{color:#0284C7}
+[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{background:rgba(255,255,255,.9);color:#0B1B3A;border-color:rgba(11,27,58,.18)}
+[data-theme="light"] input::placeholder,[data-theme="light"] textarea::placeholder{color:#8A9BB8}
+[data-theme="light"] select option{background:#fff;color:#0B1B3A}
+[data-theme="light"] .btn{background:rgba(255,255,255,.7);color:#0B1B3A}
+[data-theme="light"] .btn.primary{color:#fff}
+[data-theme="light"] .sidebar button{color:#33415E}
+[data-theme="light"] .sidebar button.active{color:#fff}
+[data-theme="light"] .messages{background:rgba(255,255,255,.6)}
+[data-theme="light"] .bubble{background:rgba(255,255,255,.9);color:#0B1B3A}
+[data-theme="light"] .msg.user .bubble{color:#fff}
+[data-theme="light"] .hero-sub{color:#33415E}
+[data-theme="light"] .hero-next{color:#0B1B3A}
+[data-theme="light"] .hero-next strong{color:#0B1B3A}
+[data-theme="light"] .stat strong{color:#0B1B3A}
+[data-theme="light"] .prayer{background:rgba(2,132,199,.08)}
+[data-theme="light"] .prayer strong{color:#0B1B3A}
+[data-theme="light"] .search{background:rgba(255,255,255,.9)}
+[data-theme="light"] .auth-hero{background:linear-gradient(170deg,#E6EEF8,#F2F6FC 70%)}
+[data-theme="light"] .auth-hero-inner p{color:#33415E}
+[data-theme="light"] .hero-feature{background:rgba(255,255,255,.8)}
+[data-theme="light"] .hero-feature strong{color:#0B1B3A}
+[data-theme="light"] .tabs{background:rgba(11,27,58,.06)}
+[data-theme="light"] .chatlist button{background:rgba(255,255,255,.8);color:#0B1B3A}
+[data-theme="light"] .chatlist button.active{color:#fff}
+[data-theme="light"] .status{background:rgba(2,132,199,.1)}

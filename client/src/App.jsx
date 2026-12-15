@@ -64,6 +64,9 @@ export default function App() {
   const [lastSynced, setLastSynced] = useState(null);
   const [city, setCity] = useState('Multan');
   const [firstName, setFirstName] = useState('Danish');
+  const [theme, setThemeState] = useState(() => { try { return localStorage.getItem('noah-theme') || 'dark'; } catch { return 'dark'; } });
+  const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('noah-theme', v); } catch {} document.documentElement.setAttribute('data-theme', v); };
+  useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
   const [prayer, setPrayer] = useState(null);
   const [prayerDate, setPrayerDate] = useState('');
 
@@ -136,7 +139,7 @@ export default function App() {
           {page === 'reminders' && <Reminders reminders={reminders} user={user} />}
           {page === 'notes' && <Notes notes={notes} user={user} />}
           {page === 'helper' && <Helper city={city} setCity={setCity} user={user} prayer={prayer} setPrayer={setPrayer} prayerDate={prayerDate} setPrayerDate={setPrayerDate} online={online} />}
-          {page === 'settings' && <Settings user={user} city={city} firstName={firstName} setFirstName={setFirstName} />}
+          {page === 'settings' && <Settings user={user} city={city} firstName={firstName} setFirstName={setFirstName} theme={theme} setTheme={setTheme} />}
         </main>
       </div>
       <nav className="bottomnav">
