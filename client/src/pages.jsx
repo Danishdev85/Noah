@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { auth, db, API_URL } from './lib/firebase.js';
 import { parseOfflineCommand } from './lib/offline.js';
 import { EMERGENCY_NUMBERS, OFFLINE_FAQ } from './lib/emergency.js';
-import { speakEnglish, stopSpeaking as stopSpeakingVoice, ttsSupported, getVoicePref, setVoicePref, getAutoSpeak, setAutoSpeak, describeVoice } from './lib/voice.js';
+import { speakEnglish, stopSpeaking as stopSpeakingVoice, ttsSupported, getVoicePref, setVoicePref, getVoiceCategory, getVoiceId, setVoiceId, getVoiceRate, setVoiceRate, getVoicePitch, setVoicePitch, getAutoSpeak, setAutoSpeak, describeVoice, getAllVoices, listVoices, voiceGender, previewVoice } from './lib/voice.js';
 import { relevantMemory } from './lib/memory.js';
 import { collection, addDoc, deleteDoc, doc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 
@@ -52,6 +52,57 @@ export async function saveChatTurn(user, chatId, setActiveChat, userText, replyT
   return id;
 }
 
+// Voice picker: category Male / Female / All, every English voice on this
+// device by name, preview, speed and pitch. Choice applies immediately,
+// in Chat and in Voice, and is saved on this device.
+export function VoicePicker() {
+  const [category, setCategory] = useState(getVoiceCategory());
+  const [voiceId, setVoiceIdState] = useState(getVoiceId());
+  const [rate, setRateState] = useState(getVoiceRate());
+  const [pitch, setPitchState] = useState(getVoicePitch());
+  const [voices, setVoices] = useState(getAllVoices());
+  useEffect(() => {
+    const load = () => setVoices(getAllVoices());
+    load();
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = load;
+      const timer = setTimeout(load, 500);
+      return () => { window.speechSynthesis.onvoiceschanged = null; clearTimeout(timer); };
+    }
+  }, []);
+  const shown = category === 'all' ? voices : voices.filter(v => voiceGender(v) === category);
+  const currentId = voiceId || '';
+  const pitchVal = pitch === null ? '' : pitch;
+  return <div className="card"><h3>Voice</h3>
+    <label>Category
+      <select value={category} onChange={e => { const c = e.target.value; setCategory(c); setVoicePref(c === 'all' ? 'auto' : c); setVoiceId(''); setVoiceIdState(''); }}>
+        <option value="male">Male voices</option>
+        <option value="female">Female voices</option>
+        <option value="all">All voices on this device</option>
+      </select>
+    </label>
+    <label>Voice
+      <select value={currentId} onChange={e => { setVoiceId(e.target.value); setVoiceIdState(e.target.value); }}>
+        <option value="">Best {category === 'all' ? 'English' : category} voice (automatic)</option>
+        {shown.map(v => <option key={v.voiceURI || v.name} value={v.voiceURI || v.name}>{v.name} ({v.lang}){voiceGender(v) !== 'unknown' ? ' — ' + voiceGender(v) : ''}</option>)}
+      </select>
+    </label>
+    {shown.length === 0 && <p className="muted small">No {category} voice is offered on this device. Try All voices, or another device.</p>}
+    <label>Speed — {rate.toFixed(2)}x
+      <input type="range" min="0.8" max="1.3" step="0.05" value={rate} onChange={e => { const r = parseFloat(e.target.value); setRateState(r); setVoiceRate(r); }} />
+    </label>
+    <label>Pitch — {pitchVal === '' ? 'automatic' : pitchVal}
+      <input type="range" min="0.7" max="1.3" step="0.05" value={pitchVal === '' ? 1 : pitchVal} onChange={e => { const n = parseFloat(e.target.value); setPitchState(n); setVoicePitch(n); }} />
+    </label>
+    <div className="row">
+      <button className="btn" type="button" onClick={() => previewVoice(currentId)}>Preview voice</button>
+      <button className="btn" type="button" onClick={() => { stopSpeakingVoice(); }}>Stop</button>
+    </div>
+    <p className="muted small">Current voice: {describeVoice()}</p>
+    <p className="muted small">Voices come from this device and browser, free. The best fluent ones are usually Google US English in Chrome, and the built-in voices on iPhone.</p>
+  </div>;
+}
+
 export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders, memory, addNote, addReminder, prayerText, online }) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,6 +129,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   const send = async (e) => {
     e?.preventDefault();
     const text = input.trim(); if (!text || busy) return;
+    stopSpeaking(); // barge-in: a new message interrupts Noah while speaking
     setInput(''); setError(''); setBusy(true);
     if (!online) {
       const result = parseOfflineCommand(text, { notes, reminders, memory, prayerText });
@@ -132,7 +184,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     finally { setBusy(false); }
   };
   return <div className="chatwrap">
-    <div className="chathead"><h2>AI Chat</h2><button className="btn" onClick={newChat}>New chat</button></div>
+    <div className="chathead"><h2>AI Chat</h2>{speaking && <button className="btn danger" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop speaking</button>}<button className="btn" onClick={newChat}>New chat</button></div>
     <div className="chatlist">
       {chats.slice(0, 8).map(c => <button key={c.id} className={activeChat === c.id ? 'active' : ''} onClick={() => { setActiveChat(c.id); setLocal([]); }}>{c.title || 'Chat'}</button>)}
     </div>
@@ -159,7 +211,6 @@ export function Voice({ user, chats, setActiveChat, memory, online }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [autoSpeak, setAutoSpeakState] = useState(getAutoSpeak());
-  const [voicePref, setVoicePrefState] = useState(getVoicePref());
   const supported = typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window);
   // FR-03: Noah's voice is masculine — male voice preferred where offered,
   // slightly lower pitch, normal rate (see lib/voice.js).
@@ -168,16 +219,30 @@ export function Voice({ user, chats, setActiveChat, memory, online }) {
       setError('Text-to-speech is not supported in this browser. The text reply above is still fully usable.');
     }
   };
+  const recRef = useRef(null);
   const startListening = () => {
+    // Barge-in: tapping the mic stops Noah speaking first, then listens.
+    stopSpeakingVoice(); setSpeaking(false);
     if (!supported) { setError('Speech recognition is not supported in this browser. Please type in AI Chat instead.'); return; }
     if (!online) { setError('Voice AI needs internet. Offline, use fixed text commands in AI Chat.'); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
-    rec.onresult = (e) => { const t = Array.from(e.results).map(r => r[0].transcript).join(''); setTranscript(t); if (e.results[e.results.length - 1].isFinal) { rec.stop(); ask(t); } };
-    rec.onerror = () => { setListening(false); setError('Microphone could not be used. Check permission and try again, or type in AI Chat.'); };
+    const rec = new SR(); recRef.current = rec;
+    rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3;
+    // Clearer understanding: take the best alternative, not just the first,
+    // and only act on a final result, so half-heard words do not send.
+    rec.onresult = (e) => {
+      const last = e.results[e.results.length - 1];
+      const best = Array.from(last).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))[0];
+      const t = Array.from(e.results).map(r => r[0].transcript).join('').trim();
+      setTranscript(t);
+      if (last.isFinal && best && best.transcript.trim()) { try { rec.stop(); } catch {} ask(best.transcript.trim()); }
+    };
+    rec.onerror = (ev) => { setListening(false); setError(ev.error === 'not-allowed' ? 'Microphone permission was denied. Allow the microphone in your browser settings and try again.' : 'Microphone could not be used. Check permission and try again, or type in AI Chat.'); };
     rec.onend = () => setListening(false);
-    setError(''); setListening(true); rec.start();
+    setError(''); setListening(true);
+    try { rec.start(); } catch { setListening(false); }
   };
+  const stopListening = () => { try { recRef.current?.stop(); } catch {} setListening(false); };
   const ask = async (text) => {
     if (!text.trim()) return; setBusy(true); setError('');
     try {
@@ -196,23 +261,17 @@ export function Voice({ user, chats, setActiveChat, memory, online }) {
     {!ttsSupported() && <p className="notice">Text-to-speech is not supported in this browser. Replies are shown as text and remain fully usable.</p>}
     <div className="card">
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>
-      <label>Voice
-        <select value={voicePref} onChange={e => { setVoicePrefState(e.target.value); setVoicePref(e.target.value); }}>
-          <option value="male">Male voice (Noah's voice)</option>
-          <option value="auto">Auto — device default English voice</option>
-        </select>
-      </label>
-      <p className="muted small">Current voice: {describeVoice(voicePref)}</p>
     </div>
+    <VoicePicker />
     <div className="card voicecard">
-      <button className={'micbtn ' + (listening ? 'on' : '')} onClick={startListening} disabled={busy || listening}><Icon d={ICONS.mic} size={28} /></button>
-      <p>{listening ? 'Listening… speak now' : busy ? 'Noah is thinking…' : 'Tap the microphone and speak'}</p>
+      <button className={'micbtn ' + (listening ? 'on' : '')} onClick={listening ? stopListening : startListening} disabled={busy}><Icon d={ICONS.mic} size={28} /></button>
+      <p>{listening ? 'Listening… speak now — tap the mic again to stop' : busy ? 'Noah is thinking…' : speaking ? 'Noah is speaking — tap Stop to interrupt' : 'Tap the microphone and speak'}</p>
       {transcript && <p><strong>You said:</strong> {transcript}</p>}
       {reply && <p><strong>Noah:</strong> {reply}</p>}
       {error && <p className="error">{error}</p>}
       <div className="row">
         <button className="btn" disabled={!reply} onClick={() => speak(reply)}><Icon d={ICONS.play} />Speak reply</button>
-        <button className="btn" disabled={!speaking} onClick={() => { window.speechSynthesis.cancel(); setSpeaking(false); }}><Icon d={ICONS.stop} />Stop</button>
+        <button className="btn" disabled={!speaking} onClick={() => { stopSpeakingVoice(); setSpeaking(false); }}><Icon d={ICONS.stop} />Stop</button>
       </div>
     </div>
   </div>;
@@ -372,21 +431,14 @@ export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, set
 }
 
 export function Settings({ user, city }) {
-  const [voicePref, setVoicePrefState] = useState(getVoicePref());
   const [autoSpeak, setAutoSpeakState] = useState(getAutoSpeak());
   return <div>
     <h2>Settings and Profile</h2>
     <div className="card"><p><strong>Signed in as</strong><br />{user.email}</p><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
+    <VoicePicker />
     <div className="card"><h3>Voice</h3>
-      <label>Voice
-        <select value={voicePref} onChange={e => { setVoicePrefState(e.target.value); setVoicePref(e.target.value); }}>
-          <option value="male">Male voice (Noah's voice)</option>
-          <option value="auto">Auto — device default English voice</option>
-        </select>
-      </label>
-      <p className="muted small">Current voice: {describeVoice(voicePref)}</p>
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>
-      <p className="muted small">Noah speaks in English (en-US), slightly lower pitch, normal speed. If this device offers no male voice, the default English voice is used instead.</p>
+      <p className="muted small">Noah speaks in English (en-US), fluent speed, sentence by sentence so you can stop it at any time.</p>
     </div>
   </div>;
 }
