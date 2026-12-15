@@ -12,11 +12,11 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div style={{color:'#fff',padding:'40px 20px',fontFamily:'sans-serif',maxWidth:520,margin:'0 auto'}}>
+        <div className="center" style={{padding:'40px 20px',maxWidth:520,margin:'0 auto'}}>
           <h1>Noah could not open this screen</h1>
           <p>{String(this.state.error.message || this.state.error)}</p>
           <p>Try signing out and back in, or reload the page.</p>
-          <button onClick={() => location.reload()} style={{padding:'12px 20px',borderRadius:999}}>Reload Noah</button>
+          <button className="btn primary" onClick={() => location.reload()}>Reload Noah</button>
         </div>
       );
     }
@@ -26,7 +26,7 @@ class ErrorBoundary extends Component {
 function showFatal(msg) {
   const root = document.getElementById('root');
   if (root) {
-    root.innerHTML = '<div style="color:#fff;padding:40px 20px;font-family:sans-serif;text-align:center;max-width:520px;margin:0 auto"><h1>Noah failed to load</h1><p>' + String(msg || 'Unknown error') + '</p><p>Please reload the page. If it keeps happening, clear this site\'s data in your browser settings and try again.</p></div>';
+    root.innerHTML = '<div style="padding:40px 20px;font-family:sans-serif;text-align:center;max-width:520px;margin:0 auto"><h1>Noah failed to load</h1><p>' + String(msg || 'Unknown error') + '</p><p>Please reload the page. If it keeps happening, clear this site\'s data in your browser settings and try again.</p></div>';
   }
 }
 window.addEventListener('error', (e) => {
