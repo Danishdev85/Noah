@@ -448,11 +448,14 @@ export function Settings({ user, city, firstName, setFirstName, theme, setTheme 
   const [autoSpeak, setAutoSpeakState] = useState(getAutoSpeak());
   return <div>
     <h2>Settings and Profile</h2>
-    <div className="card"><p><strong>Signed in as</strong><br />{user.email}</p>
+    <div className="card"><h3>Account</h3>
+      <div className="rowline"><span><strong>Signed in as</strong><br /><span className="muted">{user.email}</span></span></div>
       <label>First name — shown on the dashboard greeting
         <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, `users/${user.uid}/profile`), { firstName: v }, { merge: true }); } catch {} }} placeholder="Danish" />
       </label>
-      <button className="btn danger" onClick={() => signOut(auth)}>Sign out</button><p><strong>Selected city</strong><br />{city}, Pakistan</p><p><strong>Project</strong><br />Noah — Natural Online Assistant Hub</p><p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
+      <div className="rowline"><span><strong>Selected city</strong><br /><span className="muted">{city}, Pakistan</span></span></div>
+      <div className="rowline"><span><strong>Project</strong><br /><span className="muted">Noah — Natural Online Assistant Hub</span></span></div>
+      <p className="muted small">Your chats, notes, reminders and memory are stored in Cloud Firestore under your own account, protected by Firebase Authentication and Firestore security rules. The backend calls Gemini with its own server-side key; your browser never sees that key.</p></div>
     <div className="card"><h3>Appearance</h3>
       <p className="muted">Choose how Noah looks on this device.</p>
       <div className="tabs">
@@ -466,6 +469,10 @@ export function Settings({ user, city, firstName, setFirstName, theme, setTheme 
     <div className="card"><h3>Voice replies</h3>
       <label className="checkline"><input type="checkbox" checked={autoSpeak} onChange={e => { setAutoSpeakState(e.target.checked); setAutoSpeak(e.target.checked); }} /><span>Speak replies automatically after voice questions</span></label>
       <p className="muted small">Noah speaks in English (en-US), fluent speed, sentence by sentence so you can stop it at any time.</p>
+    </div>
+    <div className="card"><h3>Sign out</h3>
+      <p className="muted">Sign out of Noah on this device. Your notes, reminders and memory stay saved in your account, and you can sign back in any time.</p>
+      <button className="btn danger" style={{width:'100%'}} onClick={() => signOut(auth)}>Sign out</button>
     </div>
   </div>;
 }
