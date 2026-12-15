@@ -122,7 +122,13 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   // Auto-open the most recent chat after reload, so history is visible
   // without tapping a pill first.
   useEffect(() => { if (!activeChat && chats.length) setActiveChat(chats[0].id); }, [chats.length]);
-  const messages = [...(current?.messages || []), ...local.filter(l => l.chatId === (activeChat || 'new'))];
+  // Dedupe: a reply shown immediately in local state must not appear twice
+  // once Firestore syncs the saved copy of the same turn.
+  const messages = (() => {
+    const all = [...(current?.messages || []), ...local.filter(l => l.chatId === (activeChat || 'new'))];
+    const seen = new Set();
+    return all.filter(m => { const k = m.role + '|' + m.text; if (seen.has(k)) return false; seen.add(k); return true; });
+  })();
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length, busy]);
   const newChat = () => { setActiveChat(null); setLocal([]); setError(''); };
 
@@ -179,7 +185,13 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     }
     try {
       const reply = await sendChatMessage({ user, message: text, memory, activeChat, setActiveChat });
-      await saveChatTurn(user, activeChat, setActiveChat, text, reply);
+      // Show the reply at once — do not wait for the Firestore save to finish.
+      // The save runs in the background; Firestore sync will replace the
+      // local copy with the saved one, so there is no duplicate.
+      setLocal(l => [...l, { chatId: activeChat || 'new', role: 'user', text }, { chatId: activeChat || 'new', role: 'assistant', text: reply }]);
+      setBusy(false);
+      saveChatTurn(user, activeChat, setActiveChat, text, reply).catch(() => {});
+      return;
     } catch (err) { setError(err.message); setLocal(l => [...l, { chatId: activeChat || 'new', role: 'user', text }]); }
     finally { setBusy(false); }
   };
