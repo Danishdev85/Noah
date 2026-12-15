@@ -183,7 +183,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     if (/remind|upcoming|due|task/i.test(text) && !/add|remind me to/i.test(text)) {
       const open = reminders.filter(r => !r.completed).sort((a, b) => (a.dueAt || Infinity) - (b.dueAt || Infinity));
       const reply = open.length
-        ? 'Your upcoming reminders:\n' + open.map(r => `- ${r.title}` + (r.dueAt ? ` (due ${new Date(r.dueAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})` : '')).join('\n')
+        ? 'Your upcoming reminders:\n' + open.map(r => `- ${r.title}` + (r.dueAt ? ` (due ${new Date(r.dueAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })})` : '')).join('\n')
         : 'You have no open reminders.';
       setLocal(l => [...l, { chatId: activeChat || 'new', role: 'user', text }, { chatId: activeChat || 'new', role: 'assistant', text: reply }]);
       try { await saveChatTurn(user, activeChat, setActiveChat, text, reply); } catch {}
@@ -322,7 +322,7 @@ export function Reminders({ reminders, user }) {
     await updateDoc(doc(db, `users/${user.uid}/reminders`, r.id), { title: editTitle.trim(), dueAt: editDue ? new Date(editDue).getTime() : null });
     setEditing(null);
   };
-  const fmt = (t) => { if (!t) return 'No date set'; const d = new Date(typeof t === 'number' ? t : (t?.toMillis ? t.toMillis() : t)); return isNaN(d.getTime()) ? 'No date set' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  const fmt = (t) => { if (!t) return 'No date set'; const d = new Date(typeof t === 'number' ? t : (t?.toMillis ? t.toMillis() : t)); return isNaN(d.getTime()) ? 'No date set' : d.toLocaleString('en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }); };
   const overdue = (r) => !r.completed && r.dueAt && r.dueAt < Date.now();
   const toLocalInput = (t) => { if (!t) return ''; const d = new Date(t); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
   const enableNotifications = async () => {
@@ -398,6 +398,17 @@ export function Notes({ notes, user }) {
   </div>;
 }
 
+// "05:12" -> "5:12 AM", "17:30" -> "5:30 PM". Times in Noah are shown
+// the way they appear on a clock: 1 to 12 only, with AM or PM, never 13-23.
+export function fmt12(t) {
+  if (!t) return '';
+  const [hh, mm] = String(t).split(':').map(Number);
+  if (isNaN(hh)) return t;
+  const period = hh >= 12 ? 'PM' : 'AM';
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12}:${String(mm || 0).padStart(2, '0')} ${period}`;
+}
+
 export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, setPrayerDate, online }) {
   const [loading, setLoading] = useState(false); const [error, setError] = useState('');
   const load = async (c) => {
@@ -435,7 +446,7 @@ export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, set
       <button className="btn" onClick={() => load(city)} disabled={loading || !online}>{loading ? 'Loading…' : 'Refresh prayer times'}</button>
       {error && <p className="error">{error}</p>}
       {prayer ? <><p className="muted small">{prayer.date}{prayer.hijri ? ` — Hijri ${prayer.hijri}` : ''} · Calculated times may differ from your local mosque timetable by a few minutes.</p>
-        <div className="prayergrid">{PRAYER_NAMES.map(n => { const nowPKT = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })); const [hh, mm] = (prayer.timings[n] || '00:00').split(':').map(Number); const upcoming = PRAYER_NAMES.filter(x => { const [h2, m2] = (prayer.timings[x] || '00:00').split(':').map(Number); const t2 = new Date(nowPKT); t2.setHours(h2, m2, 0, 0); return t2 > nowPKT; }); const isNext = upcoming[0] === n; return <div className="prayer" key={n} style={isNext ? { borderColor: 'rgba(0,175,255,.7)', background: 'rgba(0,175,255,.14)' } : undefined}><span>{n}{isNext ? ' — next' : ''}</span><strong>{prayer.timings[n]}</strong></div>; })}</div></>
+        <div className="prayergrid">{PRAYER_NAMES.map(n => { const nowPKT = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })); const [hh, mm] = (prayer.timings[n] || '00:00').split(':').map(Number); const upcoming = PRAYER_NAMES.filter(x => { const [h2, m2] = (prayer.timings[x] || '00:00').split(':').map(Number); const t2 = new Date(nowPKT); t2.setHours(h2, m2, 0, 0); return t2 > nowPKT; }); const isNext = upcoming[0] === n; return <div className="prayer" key={n} style={isNext ? { borderColor: 'rgba(0,175,255,.7)', background: 'rgba(0,175,255,.14)' } : undefined}><span>{n}{isNext ? ' — next' : ''}</span><strong>{fmt12(prayer.timings[n])}</strong></div>; })}</div></>
       : <p className="muted">No prayer times loaded yet.</p>}
     </div>
     <div className="card"><h3>Pakistan Emergency Numbers</h3>

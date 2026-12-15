@@ -123,7 +123,7 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div className="brand"><img className="brand-logo" src="/noah-logo.png" alt="Noah logo" /><div><strong>Noah</strong><span>Natural Online Assistant Hub</span></div></div>
-        <button className="status" title="Tap to switch light / dark mode" onClick={() => setTheme(resolveTheme(theme) === 'dark' ? 'light' : 'dark')}><span className={'dot ' + (online ? 'on' : 'off')} /><span>{online ? (syncState === 'Synced' ? 'Synced across devices' + (lastSynced ? ' · ' + lastSynced.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') : 'Syncing…') : 'Offline — changes will sync later'}</span><span aria-hidden="true">{resolveTheme(theme) === 'dark' ? '☾' : '☀'}</span></button>
+        <button className="status" title="Tap to switch light / dark mode" onClick={() => setTheme(resolveTheme(theme) === 'dark' ? 'light' : 'dark')}><span className={'dot ' + (online ? 'on' : 'off')} /><span>{online ? (syncState === 'Synced' ? 'Synced across devices' + (lastSynced ? ' · ' + lastSynced.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : '') : 'Syncing…') : 'Offline — changes will sync later'}</span><span aria-hidden="true">{resolveTheme(theme) === 'dark' ? '☾' : '☀'}</span></button>
       </header>
       {!online && <div className="offline-banner">You are offline. AI chat needs internet. Fixed offline commands still work in Chat: show notes, add note, show reminders, emergency numbers, prayer times, help.</div>}
       <div className="layout">
@@ -256,7 +256,7 @@ function Dashboard({ user, notes, reminders, memory, chats, go, online, syncing,
       <button className="stat card" onClick={() => go('reminders')}><strong>{due.length}</strong><span>Open reminders</span></button>
       <button className="stat card" onClick={() => go('memory')}><strong>{memory.length}</strong><span>Memory items</span></button>
     </div>
-    {lastSynced && <p className="muted small">Last synced {lastSynced.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>}
+    {lastSynced && <p className="muted small">Last synced {lastSynced.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}</p>}
     </>}
     <div className="grid2">
       <div className="card"><h3>Next reminders</h3>{due.slice(0, 3).length ? due.slice(0, 3).map(r => <p key={r.id} className="rowline">{r.title}</p>) : <p className="muted">No open reminders. Add one from Reminders.</p>}<button className="btn" onClick={() => go('reminders')}>Open Reminders</button></div>
