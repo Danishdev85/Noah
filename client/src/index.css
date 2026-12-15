@@ -11,7 +11,7 @@
   --grad:linear-gradient(135deg,#55B4FA,#00AFFF);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55;
   background:
     radial-gradient(900px 520px at 85% -10%, rgba(0,175,255,.30), transparent 60%),
@@ -63,7 +63,7 @@ a{color:var(--blue)}
 .sidebar button:hover{background:rgba(255,255,255,.06)}
 .sidebar button.active{background:var(--grad);color:#04121F;box-shadow:0 10px 26px rgba(32,191,255,.32)}
 .sidebar .logout{margin-top:24px;color:#FECDD3}
-.main{flex:1;padding:26px 26px 60px;min-width:0}
+.main{flex:1;padding:26px 26px 60px;min-width:0;overflow-x:hidden}
 h2,h3{scroll-margin-top:90px}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:6px}
 .hero h2{margin-bottom:6px}
@@ -81,10 +81,10 @@ h2,h3{scroll-margin-top:90px}
 .chatwrap{display:flex;flex-direction:column;height:calc(100dvh - 160px);min-height:0}
 .chathead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .chatlist{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0} .chatlist button{flex:1 1 auto;min-width:0;white-space:normal;text-align:left;overflow:visible;text-overflow:clip;padding:8px 14px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:#EAF2FF} .chatlist button.active{background:var(--grad);color:#04121F;border:none}
-.messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0;background:transparent;border:none;border-radius:0;backdrop-filter:none;min-height:0;max-height:none;scrollbar-width:thin;scrollbar-color:rgba(0,175,255,.4) transparent}
-.msg{display:flex} .msg.user{justify-content:flex-end}
-.bubble{max-width:78%;padding:12px 0;border-radius:0;background:transparent;border:none;white-space:pre-wrap}
-.msg.user .bubble{background:var(--grad);color:#04121F;border:none;font-weight:500}
+.messages{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;padding:16px 0;background:transparent;border:none;border-radius:0;backdrop-filter:none;min-width:0;min-height:0;max-height:none;scrollbar-width:thin;scrollbar-color:rgba(0,175,255,.4) transparent}
+.msg{display:flex;min-width:0} .msg.user{justify-content:flex-end}
+.bubble{max-width:78%;padding:0;border-radius:0;background:transparent;border:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;text-align:left;min-width:0}
+.msg.user .bubble{background:transparent;color:var(--ink);border:none;font-weight:500;text-align:right}
 .voicecard{text-align:center;padding:30px}
 .micbtn{width:88px;height:88px;border-radius:50%;border:none;background:var(--grad);color:#04121F;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 0 0 10px rgba(32,191,255,.12),0 16px 40px rgba(32,191,255,.4)}
 .micbtn.on{background:linear-gradient(135deg,#FB7185,#F59E0B);animation:pulse 1.2s infinite}
@@ -184,7 +184,7 @@ h2,h3{scroll-margin-top:90px}
 [data-theme="light"] .stat span{color:#4A6B8A}
 [data-theme="light"] .messages{background:transparent;border:none}
 [data-theme="light"] .bubble{background:transparent;color:#0B3556;border:none}
-[data-theme="light"] .msg.user .bubble{background:linear-gradient(135deg,#55B4FA,#00AFFF);color:#FFFFFF;border:none;border-radius:16px;padding:12px 15px}
+[data-theme="light"] .msg.user .bubble{background:transparent;color:#0B3556;border:none;border-radius:0;padding:0}
 [data-theme="light"] .chatlist button{background:#FFFFFF;color:#0B3556;border:1px solid rgba(11,53,86,.14)}
 [data-theme="light"] .chatlist button.active{background:linear-gradient(135deg,#55B4FA,#00AFFF);color:#FFFFFF;border:none}
 [data-theme="light"] .tabs{background:rgba(11,53,86,.06);border:1px solid rgba(11,53,86,.10)}
