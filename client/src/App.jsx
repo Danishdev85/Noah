@@ -123,7 +123,7 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div className="brand"><img className="brand-logo" src="/noah-logo.png" alt="Noah logo" /><div><strong>Noah</strong><span>Natural Online Assistant Hub</span></div></div>
-        <div className="status"><span className={'dot ' + (online ? 'on' : 'off')} /><span>{online ? (syncState === 'Synced' ? 'Synced across devices' + (lastSynced ? ' · ' + lastSynced.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') : 'Syncing…') : 'Offline — changes will sync later'}</span></div>
+        <button className="status" title="Tap to switch light / dark mode" onClick={() => setTheme(resolveTheme(theme) === 'dark' ? 'light' : 'dark')}><span className={'dot ' + (online ? 'on' : 'off')} /><span>{online ? (syncState === 'Synced' ? 'Synced across devices' + (lastSynced ? ' · ' + lastSynced.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') : 'Syncing…') : 'Offline — changes will sync later'}</span><span aria-hidden="true">{resolveTheme(theme) === 'dark' ? '☾' : '☀'}</span></button>
       </header>
       {!online && <div className="offline-banner">You are offline. AI chat needs internet. Fixed offline commands still work in Chat: show notes, add note, show reminders, emergency numbers, prayer times, help.</div>}
       <div className="layout">
@@ -136,7 +136,7 @@ export default function App() {
           <button className="logout" onClick={() => signOut(auth)}><Icon d={ICONS.logout} />Sign out</button>
         </nav>
         <main className="main">
-          {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} go={setPage} online={online} syncing={!initialSyncDone} lastSynced={lastSynced} firstName={firstName} />}
+          {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} chats={chats} go={setPage} online={online} syncing={!initialSyncDone} lastSynced={lastSynced} firstName={firstName} />}
           {page === 'chat' && <Chat user={user} chats={chats} activeChat={activeChat} setActiveChat={setActiveChat} notes={notes} reminders={reminders} memory={memory} addNote={addNote} addReminder={addReminder} prayerText={prayer ? prayerText(prayer, city) : ''} online={online} />}
           {page === 'voice' && <Voice user={user} chats={chats} setActiveChat={setActiveChat} memory={memory} online={online} />}
           {page === 'memory' && <Memory memory={memory} user={user} />}
@@ -228,7 +228,7 @@ function friendlyAuthError(code, mode = 'login') {
   return mode === 'signup' ? 'Account creation failed. Please try again.' : 'Sign-in failed. Please try again.';
 }
 
-function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSynced, firstName }) {
+function Dashboard({ user, notes, reminders, memory, chats, go, online, syncing, lastSynced, firstName }) {
   const due = reminders.filter(r => !r.completed);
   const nowPKT = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }));
   const hour = nowPKT.getHours();
@@ -262,7 +262,7 @@ function Dashboard({ user, notes, reminders, memory, go, online, syncing, lastSy
       <div className="card"><h3>Next reminders</h3>{due.slice(0, 3).length ? due.slice(0, 3).map(r => <p key={r.id} className="rowline">{r.title}</p>) : <p className="muted">No open reminders. Add one from Reminders.</p>}<button className="btn" onClick={() => go('reminders')}>Open Reminders</button></div>
       <div className="card"><h3>Start chatting</h3><p className="muted">Ask Noah anything in English. Replies use your saved memory when it is relevant.</p><button className="btn primary" onClick={() => go('chat')}>Open AI Chat</button></div>
     </div>
-    {!syncing && notes.length === 0 && reminders.length === 0 && memory.length === 0 && (
+    {!syncing && notes.length === 0 && reminders.length === 0 && memory.length === 0 && (chats || []).length === 0 && (
       <div className="card" style={{marginTop: 16}}><h3>Welcome to Noah, get started in 1 minute</h3>
         <p className="muted">Your account is new, so there is nothing saved yet. That is why this page looks empty. Try these three things:</p>
         <p>1. Open AI Chat and ask Noah anything in English.</p>

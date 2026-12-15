@@ -131,7 +131,7 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
     const seen = new Set();
     return all.filter(m => { const k = m.role + '|' + m.text; if (seen.has(k)) return false; seen.add(k); return true; });
   })();
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length, busy]);
+  useEffect(() => { const el = endRef.current; if (el && el.parentElement) el.parentElement.scrollTop = el.parentElement.scrollHeight; }, [messages.length, busy]);
   const newChat = () => { setActiveChat(null); setLocal([]); setError(''); };
 
   const send = async (e) => {
@@ -356,7 +356,7 @@ export function Reminders({ reminders, user }) {
     : notifyState !== 'granted' && <p className="notice">Turn on notifications to be alerted when a reminder is due. <button className="btn small" onClick={enableNotifications}>Enable notifications</button></p>}
     {dueNow.length > 0 && <p className="error">Due now: {dueNow.map(r => r.title).join(', ')}</p>}
     <form className="composer wrap" onSubmit={add}>
-      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Reminder, e.g. Submit assignment" aria-label="Reminder title" />
+      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Add a reminder" aria-label="Reminder title" />
       <input type="datetime-local" value={due} onChange={e => setDue(e.target.value)} aria-label="Due date and time" />
       <button className="btn primary" type="submit"><Icon d={ICONS.plus} />Add</button>
     </form>
