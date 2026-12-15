@@ -65,8 +65,10 @@ export default function App() {
   const [city, setCity] = useState('Multan');
   const [firstName, setFirstName] = useState('Danish');
   const [theme, setThemeState] = useState(() => { try { return localStorage.getItem('noah-theme') || 'dark'; } catch { return 'dark'; } });
-  const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('noah-theme', v); } catch {} document.documentElement.setAttribute('data-theme', v); };
-  useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
+  const resolveTheme = (v) => v === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : v;
+  const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('noah-theme', v); } catch {} document.documentElement.setAttribute('data-theme', resolveTheme(v)); };
+  useEffect(() => { document.documentElement.setAttribute('data-theme', resolveTheme(theme)); }, [theme]);
+  useEffect(() => { if (theme !== 'system' || !window.matchMedia) return; const mq = window.matchMedia('(prefers-color-scheme: light)'); const on = () => document.documentElement.setAttribute('data-theme', resolveTheme('system')); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, [theme]);
   const [prayer, setPrayer] = useState(null);
   const [prayerDate, setPrayerDate] = useState('');
 
