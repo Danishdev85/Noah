@@ -137,7 +137,7 @@ export default function App() {
         </nav>
         <main className="main">
           {page === 'dashboard' && <Dashboard user={user} notes={notes} reminders={reminders} memory={memory} chats={chats} go={setPage} online={online} syncing={!initialSyncDone} lastSynced={lastSynced} firstName={firstName} />}
-          {page === 'chat' && <Chat user={user} chats={chats} activeChat={activeChat} setActiveChat={setActiveChat} notes={notes} reminders={reminders} memory={memory} addNote={addNote} addReminder={addReminder} prayerText={prayer ? prayerText(prayer, city) : ''} online={online} />}
+          {page === 'chat' && <Chat user={user} chats={chats} activeChat={activeChat} setActiveChat={setActiveChat} notes={notes} reminders={reminders} memory={memory} addNote={addNote} addReminder={addReminder} prayerText={prayer ? prayerText(prayer, city) : ''} online={online} syncing={!initialSyncDone} />}
           {page === 'voice' && <Voice user={user} chats={chats} setActiveChat={setActiveChat} memory={memory} online={online} />}
           {page === 'memory' && <Memory memory={memory} user={user} />}
           {page === 'reminders' && <Reminders reminders={reminders} user={user} />}

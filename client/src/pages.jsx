@@ -40,7 +40,7 @@ export async function sendChatMessage({ user, message, memory, activeChat, setAc
 export async function saveChatTurn(user, chatId, setActiveChat, userText, replyText) {
   let id = chatId;
   if (!id) {
-    const ref = await addDoc(col(user, 'chats'), { title: userText.slice(0, 50), messages: [], createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    const ref = await addDoc(col(user, 'chats'), { title: userText.slice(0, 120), messages: [], createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     id = ref.id; setActiveChat(id);
   }
   const snap = await getDocs(query(collection(db, `users/${user.uid}/chats/${id}/messages`), orderBy('createdAt', 'asc')));
@@ -104,7 +104,7 @@ export function VoicePicker() {
   </div>;
 }
 
-export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders, memory, addNote, addReminder, prayerText, online }) {
+export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders, memory, addNote, addReminder, prayerText, online, syncing }) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -202,11 +202,12 @@ export function Chat({ user, chats, activeChat, setActiveChat, notes, reminders,
   return <div className="chatwrap">
     <div className="chathead"><h2>AI Chat</h2>{speaking && <button className="btn danger" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop speaking</button>}<button className="btn" onClick={newChat}>New chat</button></div>
     <div className="chatlist">
-      {chats.slice(0, 8).map(c => <button key={c.id} className={activeChat === c.id ? 'active' : ''} onClick={() => { setActiveChat(c.id); setLocal([]); }}>{c.title || 'Chat'}</button>)}
+      {chats.slice(0, 8).map(c => <button key={c.id} className={activeChat === c.id ? 'active' : ''} onClick={() => { setActiveChat(c.id); setLocal([]); }}>{(c.messages || []).find(m => m.role === 'user')?.text || c.title || 'Chat'}</button>)}
     </div>
     {!online && <p className="notice">Offline mode: AI chat is unavailable. Use fixed commands such as “show notes”, “add note Buy milk”, “emergency numbers” or “help”.</p>}
     <div className="messages">
-      {!messages.length && <p className="muted">Ask Noah anything in English. Try “remember that my exam is on Monday”, or ask a study question.</p>}
+      {syncing && !messages.length && <p className="muted">Syncing your chats…</p>}
+      {!syncing && !messages.length && <p className="muted">Ask Noah anything in English. Try “remember that my exam is on Monday”, or ask a study question.</p>}
       {messages.map((m, i) => <div key={i} className={'msg ' + m.role}><div className="bubble">{m.text}{m.role === 'assistant' && <div className="row"><button className="btn small" onClick={() => speak(m.text)}><Icon d={ICONS.play} size={14} />Speak</button><button className="btn small" onClick={() => { try { navigator.clipboard.writeText(m.text); setCopied(m.text); setTimeout(() => setCopied(''), 1500); } catch {} }}>{copied === m.text ? 'Copied' : 'Copy'}</button>{speaking && <button className="btn small" onClick={stopSpeaking}><Icon d={ICONS.stop} size={14} />Stop</button>}</div>}</div></div>)}
       {busy && <div className="msg assistant"><div className="bubble">Noah is thinking…</div></div>}
       <div ref={endRef} />

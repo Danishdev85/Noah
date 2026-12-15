@@ -58,11 +58,11 @@ a{color:var(--blue)}
 .dot.on{background:#00AFFF;box-shadow:0 0 12px #00AFFF} .dot.off{background:#FB7185;box-shadow:0 0 12px #FB7185}
 .offline-banner{background:linear-gradient(90deg,rgba(251,113,133,.22),rgba(32,191,255,.12));color:#fff;padding:11px 22px;font-size:14px;border-bottom:1px solid rgba(251,113,133,.3)}
 .layout{display:flex;flex:1;max-width:1220px;width:100%;margin:0 auto}
-.sidebar{width:236px;flex:none;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.sidebar{width:236px;flex:none;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:88px;align-self:flex-start;height:fit-content}
 .sidebar button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid transparent;background:none;border-radius:14px;color:#C7D6F2;font-weight:600;width:100%}
 .sidebar button:hover{background:rgba(255,255,255,.06)}
 .sidebar button.active{background:var(--grad);color:#04121F;box-shadow:0 10px 26px rgba(32,191,255,.32)}
-.sidebar .logout{margin-top:auto;color:#FECDD3}
+.sidebar .logout{margin-top:24px;color:#FECDD3}
 .main{flex:1;padding:26px 26px 60px;min-width:0}
 h2,h3{scroll-margin-top:90px}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:6px}
