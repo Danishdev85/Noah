@@ -105,7 +105,7 @@ export default function App() {
     listen(query(collection(db, base, 'chats'), orderBy('updatedAt', 'desc')), setChats);
     try {
       subs.push(onSnapshot(doc(db, base, 'profile'),
-        s => { try { if (s.data()?.city) setCity(s.data().city); if (s.data()?.firstName) setFirstName(s.data().firstName); else if (user.displayName) setFirstName(user.displayName.split(' ')[0]); } catch {} },
+        s => { try { if (s.data()?.city) setCity(s.data().city); if (s.data()?.firstName) setFirstName(s.data().firstName); else if (user.displayName) setFirstName(user.displayName.split(' ')[0]); else setFirstName(nameFromEmail(user.email)); } catch {} },
         () => {}));
     } catch {}
     return () => subs.forEach(u => { try { u(); } catch {} });
@@ -159,6 +159,15 @@ export default function App() {
   );
 }
 
+// Best-effort first name for accounts created before signup asked for a
+// name: take the first word of the email address, without any numbers.
+function nameFromEmail(email) {
+  const local = (email || '').split('@')[0];
+  const cleaned = local.replace(/[0-9]+/g, ' ').replace(/[^A-Za-z ]/g, ' ').trim();
+  const first = cleaned.split(/\s+/)[0] || '';
+  return first ? first[0].toUpperCase() + first.slice(1) : '';
+}
+
 function prayerText(prayer, city) {
   return `Prayer times for ${city} (${prayer.date}): ` + PRAYER_NAMES.map(n => `${n} ${prayer.timings[n]}`).join(', ');
 }
@@ -181,6 +190,10 @@ function AuthScreen() {
   const submit = async (e) => {
     e.preventDefault(); setError(''); setInfo(''); setBusy(true);
     try {
+      if (mode === 'signup') {
+        if (password.length < 8) { setError('Password must be at least 8 characters long.'); setBusy(false); return; }
+        if (!/[^A-Za-z0-9]/.test(password)) { setError('Password must include at least one special character, like ! @ # $ % & *.'); setBusy(false); return; }
+      }
       if (mode === 'login') await signInWithEmailAndPassword(auth, email.trim(), password);
       else {
         const firstName = name.trim().split(' ')[0];
@@ -216,7 +229,8 @@ function AuthScreen() {
       <form onSubmit={submit}>
         {mode === 'signup' && <label>First name<input type="text" required value={name} onChange={e => setName(e.target.value)} placeholder="Your first name" autoComplete="given-name" /></label>}
         <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
-        <label>Password<input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+        <label>Password<input type="password" required minLength={mode === 'signup' ? 8 : 6} value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'At least 8 characters, with a special character' : 'Your password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+        {mode === 'signup' && <p className="muted small" style={{marginTop: -6}}>Password needs at least 8 characters and one special character, like ! @ # $ % &amp; *.</p>}
         {error && <p className="error">{error}</p>}{info && <p className="ok">{info}</p>}
         <button className="btn primary full" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
       </form>
@@ -229,7 +243,7 @@ function friendlyAuthError(code, mode = 'login') {
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') return 'Email or password is incorrect.';
   if (code === 'auth/user-not-found') return 'No account found for this email.';
   if (code === 'auth/email-already-in-use') return 'An account already exists for this email. Please sign in.';
-  if (code === 'auth/weak-password') return 'Password is too weak. Use at least 6 characters.';
+  if (code === 'auth/weak-password') return 'Password is too weak. Use at least 8 characters with a special character.';
   if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait and try again.';
   if (code === 'auth/network-request-failed') return 'No internet connection. Check your connection and try again.';
