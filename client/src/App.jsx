@@ -5,7 +5,7 @@ import { EMERGENCY_NUMBERS } from './lib/emergency.js';
 import { Chat, Voice, Memory, Reminders, Notes, Helper, Settings } from './pages.jsx';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, sendPasswordResetEmail,
+  signOut, sendPasswordResetEmail, updateProfile,
 } from 'firebase/auth';
 import {
   collection, addDoc, deleteDoc, doc, onSnapshot, orderBy, query,
@@ -64,7 +64,7 @@ export default function App() {
   const [initialSyncDone, setInitialSyncDone] = useState(false);
   const [lastSynced, setLastSynced] = useState(null);
   const [city, setCity] = useState('Multan');
-  const [firstName, setFirstName] = useState('Danish');
+  const [firstName, setFirstName] = useState('');
   const [theme, setThemeState] = useState(() => { try { return localStorage.getItem('noah-theme') || 'dark'; } catch { return 'dark'; } });
   const resolveTheme = (v) => v === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : v;
   const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('noah-theme', v); } catch {} document.documentElement.setAttribute('data-theme', resolveTheme(v)); };
@@ -84,6 +84,7 @@ export default function App() {
 
   useEffect(() => {
     if (!user || !db) return;
+    setFirstName('');
     setSyncState('Syncing');
     const base = `users/${user.uid}`;
     // Each listener is set up independently: if one query fails (for
@@ -104,7 +105,7 @@ export default function App() {
     listen(query(collection(db, base, 'chats'), orderBy('updatedAt', 'desc')), setChats);
     try {
       subs.push(onSnapshot(doc(db, base, 'profile'),
-        s => { try { if (s.data()?.city) setCity(s.data().city); if (s.data()?.firstName) setFirstName(s.data().firstName); } catch {} },
+        s => { try { if (s.data()?.city) setCity(s.data().city); if (s.data()?.firstName) setFirstName(s.data().firstName); else if (user.displayName) setFirstName(user.displayName.split(' ')[0]); } catch {} },
         () => {}));
     } catch {}
     return () => subs.forEach(u => { try { u(); } catch {} });
@@ -174,13 +175,19 @@ function SetupNeeded() {
 
 function AuthScreen() {
   const [mode, setMode] = useState('signup');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [error, setError] = useState(''); const [info, setInfo] = useState(''); const [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault(); setError(''); setInfo(''); setBusy(true);
     try {
       if (mode === 'login') await signInWithEmailAndPassword(auth, email.trim(), password);
-      else await createUserWithEmailAndPassword(auth, email.trim(), password);
+      else {
+        const firstName = name.trim().split(' ')[0];
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        try { await updateProfile(cred.user, { displayName: name.trim() }); } catch {}
+        try { await setDoc(doc(db, `users/${cred.user.uid}/profile`), { firstName }, { merge: true }); } catch {}
+      }
     } catch (err) { setError(friendlyAuthError(err.code, mode)); } finally { setBusy(false); }
   };
   const reset = async () => {
@@ -207,6 +214,7 @@ function AuthScreen() {
       <div className="tabs"><button className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>Create account</button><button className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button></div>
       <p className="muted small" style={{marginTop: 8}}>{mode === 'signup' ? 'Already have an account? Tap Sign in above.' : 'New to Noah? Tap Create account above to sign up first.'}</p>
       <form onSubmit={submit}>
+        {mode === 'signup' && <label>First name<input type="text" required value={name} onChange={e => setName(e.target.value)} placeholder="Your first name" autoComplete="given-name" /></label>}
         <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
         <label>Password<input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
         {error && <p className="error">{error}</p>}{info && <p className="ok">{info}</p>}
@@ -240,7 +248,7 @@ function Dashboard({ user, notes, reminders, memory, chats, go, online, syncing,
       <div className="hero-glow2" aria-hidden="true" />
       <img className="hero-logo" src="/noah-logo.png" alt="Noah logo" />
       <div className="hero-copy">
-        <h2>{greeting}, <span className="hero-name">{firstName}</span></h2>
+        <h2>{greeting}{firstName ? <>, <span className="hero-name">{firstName}</span></> : ''}</h2>
         <p className="hero-sub">Your assistant hub, synced across devices. {online ? 'You are online.' : 'You are offline. Fixed commands still work.'}</p>
         {nextReminder && <p className="hero-next">Next: <strong>{nextReminder.title}</strong></p>}
       </div>

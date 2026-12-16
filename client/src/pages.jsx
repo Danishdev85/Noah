@@ -465,7 +465,7 @@ export function Settings({ user, city, firstName, setFirstName, theme, setTheme 
     <div className="card"><h3>Account</h3>
       <div className="rowline"><span><strong>Signed in as</strong><br /><span className="muted">{user.email}</span></span></div>
       <label>First name — shown on the dashboard greeting
-        <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, `users/${user.uid}/profile`), { firstName: v }, { merge: true }); } catch {} }} placeholder="Danish" />
+        <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, `users/${user.uid}/profile`), { firstName: v }, { merge: true }); } catch {} }} placeholder="Your first name" />
       </label>
       <div className="rowline"><span><strong>Selected city</strong><br /><span className="muted">{city}, Pakistan</span></span></div>
       <div className="rowline"><span><strong>Project</strong><br /><span className="muted">Noah — Natural Online Assistant Hub</span></span></div>
