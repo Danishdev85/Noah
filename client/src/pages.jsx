@@ -439,7 +439,7 @@ export function Helper({ city, setCity, user, prayer, setPrayer, prayerDate, set
     if (online) load(city);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city, online]);
-  const changeCity = async (c) => { setCity(c); try { await setDoc(doc(db, `users/${user.uid}/profile`), { city: c }, { merge: true }); } catch {} };
+  const changeCity = async (c) => { setCity(c); try { await setDoc(doc(db, 'users', user.uid), { city: c }, { merge: true }); } catch {} };
   return <div>
     <h2>Daily Helper</h2><p className="muted">Prayer times from the free Aladhan API, and verified Pakistan emergency numbers, available offline.</p>
     <div className="card">
@@ -465,7 +465,7 @@ export function Settings({ user, city, firstName, setFirstName, theme, setTheme 
     <div className="card"><h3>Account</h3>
       <div className="rowline"><span><strong>Signed in as</strong><br /><span className="muted">{user.email}</span></span></div>
       <label>First name — shown on the dashboard greeting
-        <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, `users/${user.uid}/profile`), { firstName: v }, { merge: true }); } catch {} }} placeholder="Your first name" />
+        <input value={firstName} onChange={async e => { const v = e.target.value; setFirstName(v); try { await setDoc(doc(db, 'users', user.uid), { firstName: v }, { merge: true }); } catch {} }} placeholder="Your first name" />
       </label>
       <div className="rowline"><span><strong>Selected city</strong><br /><span className="muted">{city}, Pakistan</span></span></div>
       <div className="rowline"><span><strong>Project</strong><br /><span className="muted">Noah — Natural Online Assistant Hub</span></span></div>

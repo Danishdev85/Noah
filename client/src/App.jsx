@@ -104,7 +104,7 @@ export default function App() {
     listen(query(collection(db, base, 'memory'), orderBy('createdAt', 'desc')), setMemory, 'memory');
     listen(query(collection(db, base, 'chats'), orderBy('updatedAt', 'desc')), setChats);
     try {
-      subs.push(onSnapshot(doc(db, base, 'profile'),
+      subs.push(onSnapshot(doc(db, base),
         s => { try { if (s.data()?.city) setCity(s.data().city); if (s.data()?.firstName) setFirstName(s.data().firstName); else if (user.displayName) setFirstName(user.displayName.split(' ')[0]); else setFirstName(nameFromEmail(user.email)); } catch {} },
         () => {}));
     } catch {}
@@ -199,7 +199,7 @@ function AuthScreen() {
         const firstName = name.trim().split(' ')[0];
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         try { await updateProfile(cred.user, { displayName: name.trim() }); } catch {}
-        try { await setDoc(doc(db, `users/${cred.user.uid}/profile`), { firstName }, { merge: true }); } catch {}
+        try { await setDoc(doc(db, 'users', cred.user.uid), { firstName }, { merge: true }); } catch {}
       }
     } catch (err) { setError(friendlyAuthError(err.code, mode)); } finally { setBusy(false); }
   };
